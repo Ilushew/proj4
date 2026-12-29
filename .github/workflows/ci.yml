@@ -75,3 +75,44 @@ jobs:
                   echo "Starting deployment to ${{ matrix.environment }}"
                   echo "Application: dist/go-app"
                   echo "Deployment to ${{ matrix.environment }} completed successfully"
+    notify:
+        name: Telegram notification
+        runs-on: ubuntu-latest
+        needs: [test, build, deploy]
+        if: always()
+
+        steps:
+            - name: Send Telegram notification
+              env:
+                  BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+                  CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+                  TEST_RESULT: ${{ needs.test.result }}
+                  BUILD_RESULT: ${{ needs.build.result }}
+                  DEPLOY_RESULT: ${{ needs.deploy.result }}
+                  BRANCH: ${{ github.ref_name }}
+                  COMMIT: ${{ github.sha }}
+                  RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  if [[ "$TEST_RESULT" == "success" && "$BUILD_RESULT" == "success" && "$DEPLOY_RESULT" == "success" ]]; then
+                    STATUS="SUCCESS"
+                  else
+                    STATUS="FAILED"
+                  fi
+
+                  MESSAGE="*Go CI: $STATUS*
+
+                  Branch: \`$BRANCH\`
+                  Commit: \`${COMMIT:0:7}\`
+
+                  Test: $TEST_RESULT
+                  Build: $BUILD_RESULT
+                  Deploy: $DEPLOY_RESULT
+
+                  [Open workflow run]($RUN_URL)"
+
+                  curl --fail --silent --show-error \
+                    --request POST \
+                    "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+                    --data-urlencode "chat_id=${CHAT_ID}" \
+                    --data-urlencode "text=${MESSAGE}" \
+                    --data-urlencode "parse_mode=Markdown"
