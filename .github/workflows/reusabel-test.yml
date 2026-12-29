@@ -1,0 +1,26 @@
+name: Reusable Go Tests
+
+on:
+  workflow_call:
+    inputs:
+      go-version:
+        description: "Go version"
+        required: true
+        type: string
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: ${{ inputs.go-version }}
+
+      - name: Run tests
+        run: go test -v ./...
