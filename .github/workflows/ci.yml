@@ -18,10 +18,10 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Setup Go
-              uses: actions/setup-go@v5
+              uses: actions/setup-go@v6
               with:
                   go-version: ${{ env.GO_VERSION }}
                   cache: true
@@ -35,10 +35,10 @@ jobs:
         needs: test
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v6
 
             - name: Setup Go
-              uses: actions/setup-go@v5
+              uses: actions/setup-go@v6
               with:
                   go-version: ${{ env.GO_VERSION }}
                   cache: true
@@ -49,7 +49,7 @@ jobs:
                   go build -o dist/go-app .
 
             - name: Upload build artifact
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                   name: go-app-${{ github.sha }}
                   path: dist/go-app
@@ -65,7 +65,7 @@ jobs:
 
         steps:
             - name: Download build artifact
-              uses: actions/download-artifact@v4
+              uses: actions/download-artifact@v7
               with:
                   name: go-app-${{ github.sha }}
                   path: dist
