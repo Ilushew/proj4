@@ -151,16 +151,10 @@ jobs:
           COMMIT: ${{ github.sha }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [[ "$TEST_RESULT" == "success" &&
-                "$LINT_RESULT" == "success" &&
-                "$SECURITY_RESULT" == "success" &&
-                "$SECRETS_RESULT" == "success" &&
-                "$BUILD_RESULT" == "success" &&
-                "$DEPLOY_RESULT" == "success" &&
-                "$VALIDATE_BRANCH_RESULT" == "success"]]; then
-            STATUS="SUCCESS"
+          if [[ "$TEST_RESULT" == "success" && "$LINT_RESULT" == "success" && "$SECURITY_RESULT" == "success" && "$SECRETS_RESULT" == "success" && "$BUILD_RESULT" == "success" && "$DEPLOY_RESULT" == "success" && "$VALIDATE_BRANCH_RESULT" == "success" ]]; then
+          STATUS="SUCCESS"
           else
-            STATUS="FAILED"
+          STATUS="FAILED"
           fi
 
           MESSAGE="*Go CI: $STATUS*
