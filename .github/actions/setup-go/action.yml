@@ -1,0 +1,16 @@
+name: Setup Go
+description: Set up Go environment with caching
+
+inputs:
+  go-version:
+    description: Go version
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Go
+      uses: actions/setup-go@v6
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache: true
