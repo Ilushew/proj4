@@ -133,7 +133,7 @@ jobs:
                   Test: $TEST_RESULT
                   Build: $BUILD_RESULT
                   Deploy: $DEPLOY_RESULT
-                Security: $SECURITY_RESULT
+                  Security: $SECURITY_RESULT
                   [Open workflow run]($RUN_URL)"
 
                   curl --fail --silent --show-error \
@@ -142,3 +142,4 @@ jobs:
                     --data-urlencode "chat_id=${CHAT_ID}" \
                     --data-urlencode "text=${MESSAGE}" \
                     --data-urlencode "parse_mode=Markdown"
+                
