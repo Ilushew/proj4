@@ -136,7 +136,7 @@ jobs:
                 && "$LINT_RESULT" == "success" \
                 && "$SECURITY_RESULT" == "success" \
                 && "$BUILD_RESULT" == "success" \
-                && "$DEPLOY_RESULT" == "success" 
+                && "$DEPLOY_RESULT" == "success" \
                 && "$SECRETS_RESULT" == "success"]]; then
                 STATUS="SUCCESS"
                 else
