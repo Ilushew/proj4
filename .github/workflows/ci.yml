@@ -67,10 +67,27 @@ jobs:
         with:
           version: v2.16
 
+  validate_branch:
+    name: Validate branch name
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check branch name
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if [[ "$BRANCH_NAME" =~ ^(main|develop|feature/.+|fix/.+|chore/.+)$ ]]; then
+            echo "Branch name is valid: $BRANCH_NAME"
+          else
+            echo "Invalid branch name: $BRANCH_NAME"
+            echo "Allowed: main, develop, feature/*, fix/*, chore/*"
+            exit 1
+          fi
+          
   build:
         name: Build application
         runs-on: ubuntu-latest
-        needs: [test, lint, security, secret_scan]
+        needs: [test, lint, security, secret_scan, validate_branch]
         steps:
             - name: Checkout repository
               uses: actions/checkout@v6
@@ -115,7 +132,7 @@ jobs:
   notify:
     name: Telegram notification
     runs-on: ubuntu-latest
-    needs: [test, lint, build, deploy, security, secret_scan]
+    needs: [test, lint, build, deploy, security, secret_scan, validate_branch]
     if: always()
 
     steps:
@@ -129,6 +146,7 @@ jobs:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
           SECRETS_RESULT: ${{ needs.secret_scan.result }}
+          VALIDATE_BRANCH_RESULT: ${{ needs.validate_branch}}
           BRANCH: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -138,7 +156,8 @@ jobs:
                 "$SECURITY_RESULT" == "success" &&
                 "$SECRETS_RESULT" == "success" &&
                 "$BUILD_RESULT" == "success" &&
-                "$DEPLOY_RESULT" == "success" ]]; then
+                "$DEPLOY_RESULT" == "success" &&
+                "$VALIDATE_BRANCH_RESULT == "success"]]; then
             STATUS="SUCCESS"
           else
             STATUS="FAILED"
@@ -155,7 +174,7 @@ jobs:
           Deploy: $DEPLOY_RESULT
           Security: $SECURITY_RESULT
           Secrets: $SECRETS_RESULT
-
+          Validate branches: $VALIDATE_BRANCH_RESULT
           [Open workflow run]($RUN_URL)"
 
           curl --fail --silent --show-error \
