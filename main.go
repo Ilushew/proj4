@@ -37,7 +37,6 @@ func main() {
 		WriteTimeout:      10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-
 	err := server.ListenAndServe()
 	if err != nil {
 		log.Fatal(err)
