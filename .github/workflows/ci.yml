@@ -146,7 +146,7 @@ jobs:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
           SECRETS_RESULT: ${{ needs.secret_scan.result }}
-          VALIDATE_BRANCH_RESULT: ${{ needs.validate_branch}}
+          VALIDATE_BRANCH_RESULT: ${{ needs.validate_branch.result}}
           BRANCH: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -157,7 +157,7 @@ jobs:
                 "$SECRETS_RESULT" == "success" &&
                 "$BUILD_RESULT" == "success" &&
                 "$DEPLOY_RESULT" == "success" &&
-                "$VALIDATE_BRANCH_RESULT == "success"]]; then
+                "$VALIDATE_BRANCH_RESULT" == "success"]]; then
             STATUS="SUCCESS"
           else
             STATUS="FAILED"
